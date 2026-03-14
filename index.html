@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenClaw — Business Revenue Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #181c24;
+      --border: #1e2330;
+      --accent: #f0c040;
+      --accent2: #e05c3a;
+      --green: #3dd68c;
+      --red: #ff5c5c;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .logo-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    header .actions { margin-left: auto; display: flex; gap: 10px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-primary:hover { background: #f5d060; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); padding: 6px 12px; font-size: 12px; }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 0;
+      min-height: calc(100vh - 65px);
+    }
+
+    /* ── LEFT PANEL ── */
+    .main-panel {
+      padding: 32px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* ── FORM ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 28px;
+      animation: slideDown 0.3s ease;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .form-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 18px; color: var(--accent); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .form-grid.full { grid-template-columns: 1fr; }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    input::placeholder { color: var(--muted); }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── BUSINESS CARDS ── */
+    .biz-list { display: flex; flex-direction: column; gap: 16px; }
+    .biz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      transition: border-color 0.2s, transform 0.2s;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .biz-card:hover { border-color: #2a3045; transform: translateY(-2px); }
+    .biz-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .biz-name { font-size: 17px; font-weight: 700; }
+    .biz-type {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 20px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .biz-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .metric { padding: 12px; background: var(--surface2); border-radius: 8px; }
+    .metric-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .metric-value { font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 500; }
+    .metric-value.green { color: var(--green); }
+    .metric-value.red { color: var(--red); }
+    .metric-value.yellow { color: var(--accent); }
+
+    /* ── MARGIN BAR ── */
+    .margin-bar-wrap { margin-top: 12px; }
+    .margin-bar-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .margin-bar-bg { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+    .margin-bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state p { font-size: 14px; line-height: 1.6; }
+
+    /* ── RIGHT PANEL ── */
+    .side-panel {
+      padding: 32px 24px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .summary-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .summary-card.highlight { border-color: var(--accent); }
+    .summary-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .summary-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 26px;
+      font-weight: 500;
+    }
+    .summary-value.accent { color: var(--accent); }
+    .summary-value.green { color: var(--green); }
+    .summary-value.red { color: var(--red); }
+
+    .biz-count-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .biz-count-row:last-child { border-bottom: none; }
+    .biz-count-row span:last-child { font-family: 'DM Mono', monospace; color: var(--text); }
+
+    .top-biz {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-biz:last-child { border-bottom: none; }
+    .top-biz-name { color: var(--text); font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      width: 90%;
+      max-width: 520px;
+      animation: slideDown 0.25s ease;
+    }
+    .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .modal p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+    .modal .form-grid { margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      .side-panel { border-top: 1px solid var(--border); }
+      .biz-metrics { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      header { padding: 14px 16px; }
+      .main-panel { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="logo">Open<span>Claw</span></div>
+    <div class="logo-sub">Business Revenue Calculator</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 Ekspor CSV</button>
+    <button class="btn btn-primary" onclick="openModal()">+ Tambah Bisnis</button>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT: Business List -->
+  <div class="main-panel">
+    <div class="section-title">Daftar Bisnis</div>
+    <div class="biz-list" id="bizList">
+      <div class="empty-state">
+        <div class="icon">🦀</div>
+        <p>Belum ada bisnis yang ditambahkan.<br>Klik <strong>"+ Tambah Bisnis"</strong> untuk memulai.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Summary -->
+  <div class="side-panel">
+    <div class="section-title">Ringkasan</div>
+
+    <div class="summary-card highlight">
+      <div class="summary-label">Total Pendapatan</div>
+      <div class="summary-value accent" id="totalRevenue">Rp 0</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">Total Pengeluaran</div>
+      <div class="summary-value red" id="totalExpense">Rp 0</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">Total Laba Bersih</div>
+      <div class="summary-value green" id="totalProfit">Rp 0</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">Rata-rata Margin</div>
+      <div class="summary-value" id="avgMargin" style="color: var(--text)">0%</div>
+    </div>
+
+    <div class="summary-card" id="statsCard">
+      <div class="summary-label">Statistik Bisnis</div>
+      <div id="statsRows">
+        <div class="biz-count-row" style="color: var(--muted); font-size: 12px; padding: 8px 0;">Belum ada data</div>
+      </div>
+    </div>
+
+    <div class="summary-card" id="topCard" style="display:none;">
+      <div class="summary-label">Top Bisnis</div>
+      <div id="topRows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Business -->
+<div class="modal-overlay" id="modal" style="display:none;" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2>Tambah Bisnis</h2>
+    <p>Masukkan data bisnis Anda untuk mulai menghitung pendapatan.</p>
+
+    <div class="form-grid full">
+      <div>
+        <label>Nama Bisnis</label>
+        <input type="text" id="fName" placeholder="Contoh: Toko Sembako Jaya" />
+      </div>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Jenis Bisnis</label>
+        <select id="fType">
+          <option value="Retail">Retail / Toko</option>
+          <option value="Kuliner">Kuliner / F&B</option>
+          <option value="Jasa">Jasa / Service</option>
+          <option value="Online">Online / E-Commerce</option>
+          <option value="Properti">Properti / Sewa</option>
+          <option value="Manufaktur">Manufaktur</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <label>Periode</label>
+        <select id="fPeriod">
+          <option value="Bulan">Per Bulan</option>
+          <option value="Tahun">Per Tahun</option>
+          <option value="Minggu">Per Minggu</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div>
+        <label>Pendapatan (Rp)</label>
+        <input type="number" id="fRevenue" placeholder="0" min="0" />
+      </div>
+      <div>
+        <label>Pengeluaran (Rp)</label>
+        <input type="number" id="fExpense" placeholder="0" min="0" />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="addBusiness()">Simpan Bisnis</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────
+  let businesses = JSON.parse(localStorage.getItem('openclaw_data') || '[]');
+
+  function save() {
+    localStorage.setItem('openclaw_data', JSON.stringify(businesses));
+  }
+
+  // ── FORMAT ────────────────────────────────────────────────
+  function fmt(n) {
+    if (n >= 1_000_000_000) return 'Rp ' + (n / 1_000_000_000).toFixed(1) + 'M';
+    if (n >= 1_000_000) return 'Rp ' + (n / 1_000_000).toFixed(1) + 'jt';
+    if (n >= 1_000) return 'Rp ' + (n / 1_000).toFixed(0) + 'rb';
+    return 'Rp ' + n.toLocaleString('id-ID');
+  }
+
+  function fmtFull(n) {
+    return 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+  }
+
+  function margin(rev, exp) {
+    if (!rev) return 0;
+    return Math.round(((rev - exp) / rev) * 100);
+  }
+
+  function marginColor(m) {
+    if (m >= 30) return '#3dd68c';
+    if (m >= 10) return '#f0c040';
+    if (m >= 0) return '#e05c3a';
+    return '#ff5c5c';
+  }
+
+  // ── RENDER ───────────────────────────────────────────────
+  function render() {
+    const list = document.getElementById('bizList');
+
+    if (!businesses.length) {
+      list.innerHTML = `<div class="empty-state"><div class="icon">🦀</div><p>Belum ada bisnis yang ditambahkan.<br>Klik <strong>"+ Tambah Bisnis"</strong> untuk memulai.</p></div>`;
+      updateSummary();
+      return;
+    }
+
+    list.innerHTML = businesses.map((b, i) => {
+      const profit = b.revenue - b.expense;
+      const m = margin(b.revenue, b.expense);
+      const mc = marginColor(m);
+      const profitCls = profit >= 0 ? 'green' : 'red';
+      const barW = Math.max(0, Math.min(100, m));
+
+      return `
+        <div class="biz-card">
+          <div class="biz-header">
+            <div>
+              <div class="biz-name">${b.name}</div>
+              <div class="biz-type">${b.type} · ${b.period}</div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteBiz(${i})">Hapus</button>
+          </div>
+          <div class="biz-metrics">
+            <div class="metric">
+              <div class="metric-label">Pendapatan</div>
+              <div class="metric-value yellow">${fmt(b.revenue)}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Pengeluaran</div>
+              <div class="metric-value red">${fmt(b.expense)}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Laba Bersih</div>
+              <div class="metric-value ${profitCls}">${profit < 0 ? '-' : ''}${fmt(Math.abs(profit))}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Margin</div>
+              <div class="metric-value" style="color:${mc}">${m}%</div>
+            </div>
+          </div>
+          <div class="margin-bar-wrap">
+            <div class="margin-bar-label">
+              <span>Margin keuntungan</span>
+              <span style="color:${mc}">${m}%</span>
+            </div>
+            <div class="margin-bar-bg">
+              <div class="margin-bar-fill" style="width:${barW}%;background:${mc}"></div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const totalRev = businesses.reduce((s, b) => s + b.revenue, 0);
+    const totalExp = businesses.reduce((s, b) => s + b.expense, 0);
+    const totalProfit = totalRev - totalExp;
+    const avgM = businesses.length
+      ? Math.round(businesses.reduce((s, b) => s + margin(b.revenue, b.expense), 0) / businesses.length)
+      : 0;
+
+    document.getElementById('totalRevenue').textContent = fmtFull(totalRev);
+    document.getElementById('totalExpense').textContent = fmtFull(totalExp);
+    document.getElementById('totalProfit').textContent = (totalProfit < 0 ? '- ' : '') + fmtFull(totalProfit);
+    document.getElementById('totalProfit').className = 'summary-value ' + (totalProfit >= 0 ? 'green' : 'red');
+    document.getElementById('avgMargin').textContent = avgM + '%';
+    document.getElementById('avgMargin').style.color = marginColor(avgM);
+
+    // Stats
+    const statsRows = document.getElementById('statsRows');
+    if (businesses.length) {
+      const profitable = businesses.filter(b => b.revenue > b.expense).length;
+      const types = [...new Set(businesses.map(b => b.type))];
+      statsRows.innerHTML = `
+        <div class="biz-count-row"><span>Total Bisnis</span><span>${businesses.length}</span></div>
+        <div class="biz-count-row"><span>Bisnis Untung</span><span>${profitable}</span></div>
+        <div class="biz-count-row"><span>Bisnis Rugi</span><span>${businesses.length - profitable}</span></div>
+        <div class="biz-count-row"><span>Jenis Bisnis</span><span>${types.join(', ')}</span></div>
+      `;
+
+      // Top 3
+      const sorted = [...businesses].sort((a, b) => (b.revenue - b.expense) - (a.revenue - a.expense));
+      const top3 = sorted.slice(0, 3);
+      document.getElementById('topCard').style.display = '';
+      document.getElementById('topRows').innerHTML = top3.map((b, i) => {
+        const p = b.revenue - b.expense;
+        return `<div class="top-biz">
+          <div class="top-biz-name">${['🥇', '🥈', '🥉'][i]} ${b.name}</div>
+          <div>Laba: <span style="color:${p >= 0 ? 'var(--green)' : 'var(--red)'}; font-family: 'DM Mono', monospace">${p < 0 ? '-' : ''}${fmt(Math.abs(p))}</span></div>
+        </div>`;
+      }).join('');
+    } else {
+      statsRows.innerHTML = `<div class="biz-count-row" style="color: var(--muted); font-size: 12px; padding: 8px 0;">Belum ada data</div>`;
+      document.getElementById('topCard').style.display = 'none';
+    }
+  }
+
+  // ── CRUD ─────────────────────────────────────────────────
+  function addBusiness() {
+    const name = document.getElementById('fName').value.trim();
+    const type = document.getElementById('fType').value;
+    const period = document.getElementById('fPeriod').value;
+    const revenue = parseFloat(document.getElementById('fRevenue').value) || 0;
+    const expense = parseFloat(document.getElementById('fExpense').value) || 0;
+
+    if (!name) { alert('Nama bisnis wajib diisi!'); return; }
+
+    businesses.push({ name, type, period, revenue, expense });
+    save();
+    render();
+    closeModal();
+    resetForm();
+  }
+
+  function deleteBiz(i) {
+    if (confirm(`Hapus bisnis "${businesses[i].name}"?`)) {
+      businesses.splice(i, 1);
+      save();
+      render();
+    }
+  }
+
+  // ── MODAL ─────────────────────────────────────────────────
+  function openModal() {
+    document.getElementById('modal').style.display = 'flex';
+    setTimeout(() => document.getElementById('fName').focus(), 100);
+  }
+  function closeModal() { document.getElementById('modal').style.display = 'none'; }
+  function closeModalOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+  function resetForm() {
+    ['fName', 'fRevenue', 'fExpense'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fType').value = 'Retail';
+    document.getElementById('fPeriod').value = 'Bulan';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── EXPORT CSV ────────────────────────────────────────────
+  function exportCSV() {
+    if (!businesses.length) { alert('Tidak ada data untuk diekspor.'); return; }
+
+    const headers = ['Nama Bisnis', 'Jenis', 'Periode', 'Pendapatan (Rp)', 'Pengeluaran (Rp)', 'Laba Bersih (Rp)', 'Margin (%)'];
+    const rows = businesses.map(b => {
+      const p = b.revenue - b.expense;
+      const m = margin(b.revenue, b.expense);
+      return [b.name, b.type, b.period, b.revenue, b.expense, p, m].join(',');
+    });
+
+    const totalRev = businesses.reduce((s, b) => s + b.revenue, 0);
+    const totalExp = businesses.reduce((s, b) => s + b.expense, 0);
+    const totalP = totalRev - totalExp;
+    const avgM = Math.round(businesses.reduce((s, b) => s + margin(b.revenue, b.expense), 0) / businesses.length);
+
+    rows.push('');
+    rows.push(`TOTAL,,, ${totalRev},${totalExp},${totalP},${avgM}`);
+
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `openclaw_laporan_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  // ── INIT ─────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
